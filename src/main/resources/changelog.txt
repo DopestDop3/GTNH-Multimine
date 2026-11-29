@@ -1,3 +1,7 @@
+1.5.4-gtnh.10
+- fix partial-block regeneration queue ordering for equal timestamps
+- clarify existing block-healing configuration options
+
 1.5.4-gtnh.9
 - remove the extra break-particle and sound burst when resuming a partially mined block
 
