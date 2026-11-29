@@ -1,3 +1,6 @@
+1.5.4-gtnh.11
+- update crack overlay through RenderGlobal for every partial-progress step, including healing
+
 1.5.4-gtnh.10
 - fix partial-block regeneration queue ordering for equal timestamps
 - clarify existing block-healing configuration options
