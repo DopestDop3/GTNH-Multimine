@@ -1,3 +1,6 @@
+1.5.4-gtnh.3
+- render custom block particles before local block removal for GTNH ore variants
+
 1.5.4-gtnh.2
 - fix block-break particles in the client effect packet
 - use Forge's calculated XP amount when breaking blocks
