@@ -1,3 +1,6 @@
+1.5.4-gtnh.8
+- prevent repeated particle and break-sound bursts while resuming a partially mined block
+
 1.5.4-gtnh.7
 - show destroy particles once when resuming a partially mined block
 - invoke each block's destroy-particle handler before local removal, including GTNH ore variants
