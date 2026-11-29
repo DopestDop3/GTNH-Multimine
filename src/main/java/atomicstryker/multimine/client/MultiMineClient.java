@@ -228,7 +228,7 @@ public class MultiMineClient
                             block.harvestBlock(w, player, x, y, z, meta);
                         }
                         
-                        w.playAuxSFX(2001, x, y, z, Block.getIdFromBlock(block) + meta << 12);
+                        w.playAuxSFX(2001, x, y, z, Block.getIdFromBlock(block) + (meta << 12));
                         w.playSound(x+0.5D, y+0.5D, z+0.5D, block.stepSound.getBreakSound(), 
                                 (block.stepSound.getVolume() + 1.0F) / 2.0F, block.stepSound.getPitch() * 0.8F, false);
                     }
