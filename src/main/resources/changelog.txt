@@ -1,3 +1,6 @@
+1.5.4-gtnh.7
+- show block destroy particles once when resuming a partially mined block; remove GTNH-specific particle caching
+
 1.5.4-gtnh.6
 - trigger GTNH ore host-stone particles before the client controller removes the block
 
