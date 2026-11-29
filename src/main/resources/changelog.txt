@@ -1,3 +1,6 @@
+1.5.4-gtnh.6
+- trigger GTNH ore host-stone particles before the client controller removes the block
+
 1.5.4-gtnh.5
 - fix protected particle color access in GTNH ore fallback
 
