@@ -18,7 +18,7 @@ import net.minecraftforge.common.config.Configuration;
  * FML superclass causing all of the things to happen. Registers everything, causes the Mod parts
  * to load, keeps the common config file.
  */
-@Mod(modid = "multimine", name = "MultiMine Fork for GTNH", version = Tags.VERSION, acceptedMinecraftVersions = "[1.7.10]", guiFactory = "atomicstryker.multimine.client.MultiMineGuiFactory")
+@Mod(modid = "multimine", name = "MultiMine Fork (1.7.10 / GTNH)", version = Tags.VERSION, acceptedMinecraftVersions = "[1.7.10]", guiFactory = "atomicstryker.multimine.client.MultiMineGuiFactory")
 public class MultiMine
 {
     @Instance("multimine")
