@@ -259,6 +259,7 @@ public class MultiMineClient
     {
         BlockPos pos = block.getPos();
         int stage = Math.min(9, Math.round(10f * block.getProgress()));
+        MultiMine.instance().debugPrint("Client crack overlay at [" + pos.x + "|" + pos.y + "|" + pos.z + "]: progress " + block.getProgress() + ", stage " + stage);
         mc.renderGlobal.destroyBlockPartially(index, pos.x, pos.y, pos.z, stage);
     }
 
