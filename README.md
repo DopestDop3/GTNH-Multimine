@@ -1,33 +1,32 @@
-# GTNH MultiMine for Minecraft 1.7.10
+# MultiMine Fork for Minecraft 1.7.10 / GTNH
 
-This is a standalone working copy of the MultiMine source from AtomicStryker's
-`1.7.10` branch, prepared for a GTNH-compatible build. The source is credited to
-AtomicStryker; see [LICENSE-AtomicStryker.txt](LICENSE-AtomicStryker.txt) before
-redistributing any builds.
+This project is a fork of [AtomicStryker's MultiMine for Minecraft 1.7.10](https://github.com/AtomicStryker/atomicstrykers-minecraft-mods/tree/1.7.10/MultiMine). See also the [upstream repository README](https://github.com/AtomicStryker/atomicstrykers-minecraft-mods/blob/1.7.10/README.md) and the [original license](LICENSE-AtomicStryker.txt).
 
-The first targeted change fixes the client particle check for an already-known
-partially mined block. The old code compared the update position with the same
-block entry, so its “other player's block” branch could never run. The client
-now compares against its current mining target and restores that target when
-resuming cached progress.
+MultiMine lets players damage several blocks in parallel: partial damage is retained when switching targets, shared with nearby players, and gradually healed over time. This fork targets Minecraft 1.7.10 with Forge, including GregTech: New Horizons compatibility.
+
+## Changes from AtomicStryker's 1.7.10 source
+
+- Fix mining particles when returning to a block that already has cached partial progress.
+- Spawn block-destruction particles before removing the block locally, so custom GTNH ore and host-stone data is still available to its particle handler.
+- Prevent duplicate break-particle and sound bursts when resuming a partially mined block.
+- Use Forge's calculated block-break XP amount.
+- Keep crack overlays synchronized with partial-progress updates and gradual healing; fix the regeneration queue ordering and register tick/login handlers on the FML event bus so healing and login synchronization run.
+- Add an in-game configuration screen for regeneration settings and optional debug logging to the FML log.
+- Provide a standalone GTNH Gradle build. Jars use the MultimineForkForGTNH-<version>.jar naming pattern.
 
 ## Build
 
-This project uses the current GTNH 1.7.10 Gradle setup. On Windows, run:
+This project uses the GTNH 1.7.10 Gradle setup. On Windows, run:
 
-```powershell
-.\gradlew.bat build
-```
+    .\gradlew.bat build
 
-The generated mod jar should appear in `build/libs/`.
+The generated mod jar should appear in build/libs/.
 
-## Status
+## Testing
 
-This is a local prototype. It has not yet been built or tested in a GTNH client
-or server. In particular, test repeated mining on multiple blocks, resuming a
-previously damaged block, and multiplayer particle updates before treating it
-as a release.
+- Lightly tested with a vanilla Minecraft 1.7.10 + Forge setup.
+- Actively used in GTNH single-player.
 
-The source license has nonstandard restrictions on distributing compiled mod
-files. Get written permission from the original author before publishing a jar
-outside the distribution channels allowed by that license.
+## License and distribution
+
+The original source is credited to AtomicStryker. Review [LICENSE-AtomicStryker.txt](LICENSE-AtomicStryker.txt) before redistributing the source or any compiled jar. The included license restricts public distribution of compiled mod files.
