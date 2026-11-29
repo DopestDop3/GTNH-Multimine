@@ -11,6 +11,7 @@ import cpw.mods.fml.client.FMLClientHandler;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
+import net.minecraft.client.particle.EntityDiggingFX;
 import net.minecraft.client.renderer.DestroyBlockProgress;
 import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.entity.player.EntityPlayer;
@@ -25,6 +26,9 @@ public class MultiMineClient
     private static Minecraft mc;
     private static EntityPlayer thePlayer;
     private final PartiallyMinedBlock[] partiallyMinedBlocksArray;
+    private final Block[] partiallyMinedBlockParticleBlocks;
+    private final int[] partiallyMinedBlockParticleDamage;
+    private final int[] partiallyMinedBlockParticleColors;
     private Map<Integer, DestroyBlockProgress> vanillaDestroyBlockProgressMap;
     private int arrayOverWriteIndex;
     private float lastBlockCompletion;
@@ -43,6 +47,9 @@ public class MultiMineClient
         instance = this;
         mc = FMLClientHandler.instance().getClient();
         partiallyMinedBlocksArray = new PartiallyMinedBlock[30];
+        partiallyMinedBlockParticleBlocks = new Block[partiallyMinedBlocksArray.length];
+        partiallyMinedBlockParticleDamage = new int[partiallyMinedBlocksArray.length];
+        partiallyMinedBlockParticleColors = new int[partiallyMinedBlocksArray.length];
         arrayOverWriteIndex = 0;
         lastBlockCompletion = 0F;
         lastCloudTickReading = 0;
@@ -200,6 +207,11 @@ public class MultiMineClient
             }
             else if (newBlock.equals(iterBlock))
             {
+                if (block != Blocks.air)
+                {
+                    cacheBlockParticleState(i, w, x, y, z, block);
+                }
+
                 boolean notClientsBlock = false;
                 // if other guy's progress advances, render digging
                 if (iterBlock.getProgress() < progress && (curBlock == null || !curBlock.equals(pos)))
@@ -234,6 +246,10 @@ public class MultiMineClient
                         w.playSound(x+0.5D, y+0.5D, z+0.5D, block.stepSound.getBreakSound(), 
                                 (block.stepSound.getVolume() + 1.0F) / 2.0F, block.stepSound.getPitch() * 0.8F, false);
                     }
+                    else if (isGregTechOreBlock(partiallyMinedBlockParticleBlocks[i]))
+                    {
+                        renderCachedGregTechOreDestroyParticles(w, x, y, z, i);
+                    }
                     onBlockMineFinishedDamagePlayerItem(player, x, y, z);
 
                     vanillaDestroyBlockProgressMap.remove(i);
@@ -257,13 +273,78 @@ public class MultiMineClient
         if (freeIndex != -1)
         {
             partiallyMinedBlocksArray[freeIndex] = newBlock;
+            clearBlockParticleState(freeIndex);
+            cacheBlockParticleState(freeIndex, w, x, y, z, block);
         }
         else
         {
-            partiallyMinedBlocksArray[arrayOverWriteIndex++] = newBlock;
+            clearBlockParticleState(arrayOverWriteIndex);
+            partiallyMinedBlocksArray[arrayOverWriteIndex] = newBlock;
+            cacheBlockParticleState(arrayOverWriteIndex, w, x, y, z, block);
+            arrayOverWriteIndex++;
             if (arrayOverWriteIndex == partiallyMinedBlocksArray.length)
             {
                 arrayOverWriteIndex = 0;
+            }
+        }
+    }
+
+    private void cacheBlockParticleState(int index, World world, int x, int y, int z, Block block)
+    {
+        if (block == Blocks.air)
+        {
+            return;
+        }
+
+        partiallyMinedBlockParticleBlocks[index] = block;
+        partiallyMinedBlockParticleDamage[index] = block.getDamageValue(world, x, y, z);
+        partiallyMinedBlockParticleColors[index] = block.colorMultiplier(world, x, y, z);
+    }
+
+    private void clearBlockParticleState(int index)
+    {
+        partiallyMinedBlockParticleBlocks[index] = null;
+        partiallyMinedBlockParticleDamage[index] = 0;
+        partiallyMinedBlockParticleColors[index] = 0;
+    }
+
+    private boolean isGregTechOreBlock(Block block)
+    {
+        if (block == null || block == Blocks.air)
+        {
+            return false;
+        }
+
+        Object registryName = Block.blockRegistry.getNameForObject(block);
+        return registryName != null && registryName.toString().startsWith("gregtech:gt.blockores");
+    }
+
+    private void renderCachedGregTechOreDestroyParticles(World world, int x, int y, int z, int index)
+    {
+        Block block = partiallyMinedBlockParticleBlocks[index];
+        if (block == null)
+        {
+            return;
+        }
+
+        int damage = partiallyMinedBlockParticleDamage[index];
+        int color = partiallyMinedBlockParticleColors[index];
+        for (int iX = 0; iX < 4; ++iX)
+        {
+            for (int iY = 0; iY < 4; ++iY)
+            {
+                for (int iZ = 0; iZ < 4; ++iZ)
+                {
+                    double particleX = x + (iX + 0.5D) / 4.0D;
+                    double particleY = y + (iY + 0.5D) / 4.0D;
+                    double particleZ = z + (iZ + 0.5D) / 4.0D;
+                    EntityDiggingFX particle = new EntityDiggingFX(world, particleX, particleY, particleZ, particleX - x - 0.5D,
+                            particleY - y - 0.5D, particleZ - z - 0.5D, block, damage);
+                    particle.particleRed = ((color >> 16) & 255) / 255.0F;
+                    particle.particleGreen = ((color >> 8) & 255) / 255.0F;
+                    particle.particleBlue = (color & 255) / 255.0F;
+                    mc.effectRenderer.addEffect(particle);
+                }
             }
         }
     }
@@ -312,6 +393,7 @@ public class MultiMineClient
             if (partiallyMinedBlocksArray[i] != null && partiallyMinedBlocksArray[i].getPos().equals(p))
             {
                 partiallyMinedBlocksArray[i] = null;
+                clearBlockParticleState(i);
                 vanillaDestroyBlockProgressMap.remove(i);
                 break;
             }
