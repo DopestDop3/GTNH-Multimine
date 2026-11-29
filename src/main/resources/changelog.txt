@@ -1,3 +1,6 @@
+1.5.4-gtnh.9
+- remove the extra break-particle and sound burst when resuming a partially mined block
+
 1.5.4-gtnh.8
 - prevent repeated particle and break-sound bursts while resuming a partially mined block
 
