@@ -38,7 +38,7 @@ The generated mod JAR should appear in build/libs/.
 
 If you encounter a problem, please let me know. Include your Minecraft or GTNH version, steps to reproduce, and the relevant client or server log.
 
-## AI assistance
+:warning:## AI assistance
 
 This fork is vibe-coded with assistance from Codex Luna. DopestDop3 guides the project and performs the local builds and in-game testing.
 
