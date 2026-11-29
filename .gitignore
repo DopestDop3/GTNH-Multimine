@@ -1,24 +1,108 @@
-*/bin/*
-bin/*
-.metadata/
-Zandorum*
-.gradle/
-gradle/
-*/.gradle*
-.recommenders*
-BloodMagic/
-WildTPMod/
+# Editors #
+## Visual Studio Code ##
+### Workspace Folder ###
+.vscode/*
+
+### Local History ###
+.history/
+
+## Eclipse ##
+.project
 .classpath
+.settings/
+
+## Vim ##
+### Swap ###
+[._]*.s[a-v][a-z]
+[._]*.sw[a-p]
+[._]*.s[a-rt-v][a-z]
+[._]*.ss[a-gi-z]
+[._]sw[a-p]
+
+### Session ###
+Session.vim
+Sessionx.vim
+
+### Temporary Files ###
+.netrwhist
+*~
+
+### Auto-generated Tag Files ###
+tags
+
+### Undo Persistence ###
+[._]*.un~
+
+## Eclipse ##
+### Core ###
+.classpath
+.factorypath
 .project
 .settings/
-CREDITS-fml.txt
-FinderCompass/gradle-app.setting
-LICENSE-fml.txt
-MinecraftForge-Credits.txt
-MinecraftForge-License.txt
-README.txt
-eclipse/
-forge-1.7.10-10.13.4.1614-1.7.10-changelog.txt
-gradlew
-gradlew.bat
-build.gradle
+
+## IDEA ##
+### Core ###
+.idea/
+
+# Logs #
+*.log*
+
+# Environment #
+## General ##
+*.env*
+
+## JEnv ##
+.java-version
+
+## Gradle ##
+user.properties
+
+# Artifacts #
+## Gradle ##
+bin/
+build/
+.gradle/
+
+# Debugging #
+## Gradle ##
+run/
+bin/
+out/
+
+# OS-Specific #
+## macOS ##
+*.DS_Store
+
+## Linux ##
+*.sh
+*.zsh
+*.fish
+*.ksh
+
+## Windows ##
+*.bat
+*.cmd
+*.ps1
+*.psm1
+*.psd1
+
+# Scripts #
+## Gradle ##
+!gradlew.bat
+!gradlew
+
+### Local Build Script Addons ###
+addon.local.gradle
+addon.local.gradle.kts
+addon.late.local.gradle
+addon.late.local.gradle.kts
+
+# Misc. #
+*.iml
+*.ipr
+*.iws
+layout.json
+
+# Local source checkouts used while extracting the 1.7.10 project.
+/upstream-multimine-1710/
+/gtnh-example-template/

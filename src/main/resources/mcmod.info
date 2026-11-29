@@ -1,0 +1,15 @@
+{
+	"modListVersion": 2,
+	"modList": [{
+		"modid": "${modId}",
+		"name": "${modName}",
+		"description": "Partially mined blocks stay damaged and regenerate over time.",
+		"version": "${modVersion}",
+		"mcversion": "${minecraftVersion}",
+		"url": "https://github.com/AtomicStryker/atomicstrykers-minecraft-mods/tree/1.7.10/MultiMine",
+		"authorList": ["AtomicStryker"],
+		"credits": "cpw for making FML",
+		"logoFile": "assets/multimine/textures/gui/logo.png",
+		"requiredMods": ["Forge"]
+	}]
+}
