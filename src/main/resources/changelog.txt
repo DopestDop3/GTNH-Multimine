@@ -1,3 +1,6 @@
+1.5.4-gtnh.5
+- fix protected particle color access in GTNH ore fallback
+
 1.5.4-gtnh.4
 - preserve GTNH ore variant data for destroy particles after client block removal
 
