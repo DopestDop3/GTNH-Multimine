@@ -1,8 +1,5 @@
 package atomicstryker.multimine.client;
 
-import java.lang.reflect.Field;
-import java.util.Map;
-
 import atomicstryker.multimine.common.BlockPos;
 import atomicstryker.multimine.common.MultiMine;
 import atomicstryker.multimine.common.PartiallyMinedBlock;
@@ -11,8 +8,6 @@ import cpw.mods.fml.client.FMLClientHandler;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.renderer.DestroyBlockProgress;
-import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
@@ -25,19 +20,16 @@ public class MultiMineClient
     private static Minecraft mc;
     private static EntityPlayer thePlayer;
     private final PartiallyMinedBlock[] partiallyMinedBlocksArray;
-    private Map<Integer, DestroyBlockProgress> vanillaDestroyBlockProgressMap;
     private int arrayOverWriteIndex;
     private float lastBlockCompletion;
-    private int lastCloudTickReading;
     private BlockPos curBlock;
 
     /**
      * Client instance of Multi Mine Mod. Keeps track of whether or not the
-     * current Server has the Mod, the current Block being mined, and hacks into
-     * the vanilla "partially Destroyed Blocks" RenderMap. Also handles Packets
+     * current Server has the Mod, the current Block being mined, and updates
+     * vanilla's partially destroyed block render map. Also handles Packets
      * sent from server to announce other people's damaged Blocks.
      */
-    @SuppressWarnings({ "unchecked", "rawtypes" })
     public MultiMineClient()
     {
         instance = this;
@@ -45,26 +37,6 @@ public class MultiMineClient
         partiallyMinedBlocksArray = new PartiallyMinedBlock[30];
         arrayOverWriteIndex = 0;
         lastBlockCompletion = 0F;
-        lastCloudTickReading = 0;
-
-        MultiMine.instance().debugPrint("Multi Mine about to hack vanilla RenderMap");
-        for (Field f : RenderGlobal.class.getDeclaredFields())
-        {
-            if (f.getType().equals(Map.class))
-            {
-                f.setAccessible(true);
-                try
-                {
-                    vanillaDestroyBlockProgressMap = (Map) f.get(mc.renderGlobal);
-                    MultiMine.instance().debugPrint("Multi Mine vanilla RenderMap invasion successful, field: " + f.getName());
-                    break;
-                }
-                catch (Exception e)
-                {
-                    e.printStackTrace();
-                }
-            }
-        }
     }
 
     public static MultiMineClient instance()
@@ -178,8 +150,6 @@ public class MultiMineClient
 
     private void updateLocalPartialBlock(int x, int y, int z, float progress)
     {
-        updateCloudTickReading();
-
         EntityPlayer player = thePlayer;
         World w = player.worldObj;
         BlockPos pos = new BlockPos(x, y, z);
@@ -209,10 +179,7 @@ public class MultiMineClient
                         + ", setting progres from " + iterBlock.getProgress() + " to " + progress);
 
                 iterBlock.setProgress(progress);
-                final DestroyBlockProgress newDestroyBP = new DestroyBlockProgress(0, iterBlock.getPos().x, iterBlock.getPos().y, iterBlock.getPos().z);
-                newDestroyBP.setPartialBlockDamage(Math.min(9, Math.round(10f * iterBlock.getProgress())));
-                newDestroyBP.setCloudUpdateTick(lastCloudTickReading);
-                vanillaDestroyBlockProgressMap.put(i, newDestroyBP);
+                updateBlockCrackProgress(i, iterBlock);
 
                 if (iterBlock.isFinished())
                 {
@@ -234,7 +201,7 @@ public class MultiMineClient
                     }
                     onBlockMineFinishedDamagePlayerItem(player, x, y, z);
 
-                    vanillaDestroyBlockProgressMap.remove(i);
+                    mc.renderGlobal.destroyBlockPartially(i, x, y, z, -1);
                     partiallyMinedBlocksArray[i] = null;
                     if (curBlock != null && curBlock.x == x && curBlock.y == y && curBlock.z == z)
                     {
@@ -255,10 +222,18 @@ public class MultiMineClient
         if (freeIndex != -1)
         {
             partiallyMinedBlocksArray[freeIndex] = newBlock;
+            updateBlockCrackProgress(freeIndex, newBlock);
         }
         else
         {
+            PartiallyMinedBlock overwrittenBlock = partiallyMinedBlocksArray[arrayOverWriteIndex];
+            if (overwrittenBlock != null)
+            {
+                BlockPos overwrittenPos = overwrittenBlock.getPos();
+                mc.renderGlobal.destroyBlockPartially(arrayOverWriteIndex, overwrittenPos.x, overwrittenPos.y, overwrittenPos.z, -1);
+            }
             partiallyMinedBlocksArray[arrayOverWriteIndex] = newBlock;
+            updateBlockCrackProgress(arrayOverWriteIndex, newBlock);
             arrayOverWriteIndex++;
             if (arrayOverWriteIndex == partiallyMinedBlocksArray.length)
             {
@@ -280,6 +255,13 @@ public class MultiMineClient
      * @param z
      *            Coordinates of the Block
      */
+    private void updateBlockCrackProgress(int index, PartiallyMinedBlock block)
+    {
+        BlockPos pos = block.getPos();
+        int stage = Math.min(9, Math.round(10f * block.getProgress()));
+        mc.renderGlobal.destroyBlockPartially(index, pos.x, pos.y, pos.z, stage);
+    }
+
     private void onBlockMineFinishedDamagePlayerItem(EntityPlayer player, int x, int y, int z)
     {
         if (curBlock == null || x != curBlock.x || y != curBlock.y || z != curBlock.z)
@@ -311,33 +293,10 @@ public class MultiMineClient
             if (partiallyMinedBlocksArray[i] != null && partiallyMinedBlocksArray[i].getPos().equals(p))
             {
                 partiallyMinedBlocksArray[i] = null;
-                vanillaDestroyBlockProgressMap.remove(i);
+                mc.renderGlobal.destroyBlockPartially(i, p.x, p.y, p.z, -1);
                 break;
             }
         }
     }
 
-    private void updateCloudTickReading()
-    {
-        // cache previous object
-        DestroyBlockProgress dbp = vanillaDestroyBlockProgressMap.get(0);
-
-        // execute code which gets the object assigned the private cloud tick
-        // value we want
-        mc.renderGlobal.destroyBlockPartially(0, (int) thePlayer.posX, (int) thePlayer.posY, (int) thePlayer.posZ, 1);
-
-        // read the needed value
-        lastCloudTickReading = vanillaDestroyBlockProgressMap.get(0).getCreationCloudUpdateTick();
-
-        // execute code which destroys the helper object
-        mc.renderGlobal.destroyBlockPartially(0, (int) thePlayer.posX, (int) thePlayer.posY, (int) thePlayer.posZ, 10);
-
-        // if necessary restore previous object
-        if (dbp != null)
-        {
-            vanillaDestroyBlockProgressMap.put(0, dbp);
-        }
-        // System.out.println("lastCloudTickReading is now
-        // "+lastCloudTickReading);
-    }
 }
