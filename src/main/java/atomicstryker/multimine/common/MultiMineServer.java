@@ -28,7 +28,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 import net.minecraftforge.event.world.BlockEvent;
@@ -64,7 +63,7 @@ public class MultiMineServer
             blacklistedBlocksAndTools.put(entry.getKey(), entry.getValue().getBoolean(false));
         }
 
-        MinecraftForge.EVENT_BUS.register(this);
+        FMLCommonHandler.instance().bus().register(this);
     }
 
     public static MultiMineServer instance()
