@@ -43,7 +43,7 @@ public class MultiMine
 
         blockRegenEnabled = config.get("general", "Block Regeneration Enabled", true).getBoolean(true);
         initialBlockRegenDelay = config.get("general", "Initial Block Regen Delay in ms", 5000,
-                "Wait after the last mining update before the block starts healing, in milliseconds.").getInt();
+                "Extra wait after the last mining update, in milliseconds; the first step also waits one healing interval.").getInt();
         blockRegenInterval = config.get("general", "Block 10 percent Regen Interval in ms", 1000,
                 "Time between each 10% healing step, in milliseconds. Lower values heal faster.").getInt();
 
