@@ -1,6 +1,6 @@
 # MultiMine Fork for Minecraft 1.7.10 / GTNH
 
-This project is a fork of [AtomicStryker's MultiMine for Minecraft 1.7.10](https://github.com/AtomicStryker/atomicstrykers-minecraft-mods/tree/1.7.10/MultiMine). See also the [upstream repository README](https://github.com/AtomicStryker/atomicstrykers-minecraft-mods/blob/1.7.10/README.md) and the [original license](LICENSE-AtomicStryker.txt).
+This fork starts from AtomicStryker's MultiMine 1.5.4port1710 source on the [1.7.10 branch](https://github.com/AtomicStryker/atomicstrykers-minecraft-mods/tree/1.7.10/MultiMine). See also the [upstream repository README](https://github.com/AtomicStryker/atomicstrykers-minecraft-mods/blob/1.7.10/README.md) and the [original license](LICENSE-AtomicStryker.txt).
 
 MultiMine lets players damage several blocks in parallel: partial damage is retained when switching targets, shared with nearby players, and gradually healed over time. This fork targets Minecraft 1.7.10 with Forge, including GregTech: New Horizons compatibility.
 
