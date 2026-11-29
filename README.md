@@ -14,7 +14,7 @@ MultiMine keeps partial damage when you switch between blocks, shares mining pro
 - Use Forge's calculated block-break XP amount.
 - Keep crack overlays synchronized with mining and healing progress; fix the regeneration queue and register tick/login handlers on the correct FML event bus.
 - Add an in-game configuration screen for regeneration settings and optional debug logging to the FML log.
-- Provide a standalone GTNH Gradle build. Jars use the MultimineForkForGTNH-<version>.jar naming pattern.
+- Provide a standalone GTNH Gradle build. The 0.1.2 artifact is named MultimineForkForGTNH-0.1.2.jar.
 
 ## Install
 
