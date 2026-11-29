@@ -234,7 +234,7 @@ public class MultiMineClient
                     {
                         // GTNH ore blocks resolve their custom particle texture from the current world state.
                         // Trigger the break effect before the local block removal clears that state.
-                        block.addDestroyEffects(w, x, y, z, meta, mc.effectRenderer);
+                        mc.effectRenderer.addBlockDestroyEffects(x, y, z, block, meta);
 
                         if (!notClientsBlock && block.removedByPlayer(w, player, x, y, z, true))
                         {
