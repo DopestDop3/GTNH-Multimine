@@ -30,7 +30,6 @@ public class MultiMineClient
     private float lastBlockCompletion;
     private int lastCloudTickReading;
     private BlockPos curBlock;
-    private BlockPos lastResumedParticleBlock;
 
     /**
      * Client instance of Multi Mine Mod. Keeps track of whether or not the
@@ -89,12 +88,6 @@ public class MultiMineClient
     {
         BlockPos pos = new BlockPos(x, y, z);
         thePlayer = FMLClientHandler.instance().getClient().thePlayer;
-        if (curBlock != null && !curBlock.equals(pos))
-        {
-            // Keep the particle burst latched while resuming this block; progress may stay below the saved value for several ticks.
-            lastResumedParticleBlock = null;
-        }
-
         boolean cachedProgressWasAhead = false;
         // see if we have multimine completion cached somewhere
         for (int i = 0; i < partiallyMinedBlocksArray.length; i++)
@@ -105,15 +98,10 @@ public class MultiMineClient
                 MultiMine.instance().debugPrint("found cached block at index " + i + ", cached: " + savedProgress + ", completion: " + blockCompletion);
                 if (savedProgress > blockCompletion)
                 {
-                    // Resume the cached progress and show the block's normal destroy particles once.
+                    // Resume the cached mining progress.
                     curBlock = pos;
                     lastBlockCompletion = savedProgress;
                     cachedProgressWasAhead = true;
-                    if (lastResumedParticleBlock == null || !lastResumedParticleBlock.equals(pos))
-                    {
-                        renderBlockDigParticles(x, y, z);
-                        lastResumedParticleBlock = pos;
-                    }
                 }
                 break;
             }
@@ -248,10 +236,6 @@ public class MultiMineClient
 
                     vanillaDestroyBlockProgressMap.remove(i);
                     partiallyMinedBlocksArray[i] = null;
-                    if (lastResumedParticleBlock != null && lastResumedParticleBlock.equals(pos))
-                    {
-                        lastResumedParticleBlock = null;
-                    }
                     if (curBlock != null && curBlock.x == x && curBlock.y == y && curBlock.z == z)
                     {
                         curBlock = null;
@@ -322,10 +306,6 @@ public class MultiMineClient
     public void onServerSentPartialBlockDeleteCommand(int x, int y, int z)
     {
         BlockPos p = new BlockPos(x, y, z);
-        if (lastResumedParticleBlock != null && lastResumedParticleBlock.equals(p))
-        {
-            lastResumedParticleBlock = null;
-        }
         for (int i = 0; i < partiallyMinedBlocksArray.length; i++)
         {
             if (partiallyMinedBlocksArray[i] != null && partiallyMinedBlocksArray[i].getPos().equals(p))
