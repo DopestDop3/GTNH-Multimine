@@ -3,7 +3,7 @@
 	"modList": [{
 		"modid": "${modId}",
 		"name": "${modName}",
-		"description": "Fork of AtomicStryker's MultiMine for Minecraft 1.7.10, adapted for vanilla Forge and GTNH.",
+		"description": "Fork of AtomicStryker's MultiMine 1.7.10, adapted for standard Forge Minecraft and GregTech: New Horizons.",
 		"version": "${modVersion}",
 		"mcversion": "${minecraftVersion}",
 		"url": "https://github.com/DopestDop3/GTNH-Multimine",
