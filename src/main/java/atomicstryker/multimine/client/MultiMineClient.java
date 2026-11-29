@@ -222,13 +222,15 @@ public class MultiMineClient
 
                     if (block != Blocks.air)
                     {
+                        // GTNH ore blocks resolve their custom particle texture from the current world state.
+                        // Trigger the break effect before the local block removal clears that state.
+                        w.playAuxSFX(2001, x, y, z, Block.getIdFromBlock(block) + (meta << 12));
+
                         if (!notClientsBlock && block.removedByPlayer(w, player, x, y, z, true))
                         {
                             block.onBlockDestroyedByPlayer(w, x, y, z, meta);
                             block.harvestBlock(w, player, x, y, z, meta);
                         }
-                        
-                        w.playAuxSFX(2001, x, y, z, Block.getIdFromBlock(block) + (meta << 12));
                         w.playSound(x+0.5D, y+0.5D, z+0.5D, block.stepSound.getBreakSound(), 
                                 (block.stepSound.getVolume() + 1.0F) / 2.0F, block.stepSound.getPitch() * 0.8F, false);
                     }
