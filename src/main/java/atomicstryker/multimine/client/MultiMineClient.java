@@ -338,14 +338,23 @@ public class MultiMineClient
                     double particleX = x + (iX + 0.5D) / 4.0D;
                     double particleY = y + (iY + 0.5D) / 4.0D;
                     double particleZ = z + (iZ + 0.5D) / 4.0D;
-                    EntityDiggingFX particle = new EntityDiggingFX(world, particleX, particleY, particleZ, particleX - x - 0.5D,
-                            particleY - y - 0.5D, particleZ - z - 0.5D, block, damage);
-                    particle.particleRed = ((color >> 16) & 255) / 255.0F;
-                    particle.particleGreen = ((color >> 8) & 255) / 255.0F;
-                    particle.particleBlue = (color & 255) / 255.0F;
+                    EntityDiggingFX particle = new CachedColorDiggingFX(world, particleX, particleY, particleZ, particleX - x - 0.5D,
+                            particleY - y - 0.5D, particleZ - z - 0.5D, block, damage, color);
                     mc.effectRenderer.addEffect(particle);
                 }
             }
+        }
+    }
+
+    private static class CachedColorDiggingFX extends EntityDiggingFX
+    {
+        private CachedColorDiggingFX(World world, double x, double y, double z, double motionX, double motionY, double motionZ, Block block, int damage,
+                int color)
+        {
+            super(world, x, y, z, motionX, motionY, motionZ, block, damage);
+            particleRed = ((color >> 16) & 255) / 255.0F;
+            particleGreen = ((color >> 8) & 255) / 255.0F;
+            particleBlue = (color & 255) / 255.0F;
         }
     }
 
