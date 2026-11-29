@@ -1,3 +1,8 @@
+0.1.1
+- add an in-game configuration screen and identify this as the GTNH fork
+- add optional server regeneration and client crack-overlay debug logging to the FML log
+- produce the jar as MultimineForkForGTNH-0.1.1.jar
+
 1.5.4-gtnh.11
 - update crack overlay through RenderGlobal for every partial-progress step, including healing
 
