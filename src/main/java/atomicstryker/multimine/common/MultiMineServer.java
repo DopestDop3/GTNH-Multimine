@@ -163,10 +163,11 @@ public class MultiMineServer
                             block.harvestBlock(player.worldObj, player, x, y, z, meta);
                         }
 
-                        // Drop experience
-                        if (removed && !event.isCanceled())
+                        // Use the XP amount calculated by Forge; block metadata is not experience.
+                        int experience = event.getExpToDrop();
+                        if (removed && canHarvest && experience > 0)
                         {
-                            block.dropXpOnBlockBreak(player.worldObj, x, y, z, meta);
+                            block.dropXpOnBlockBreak(player.worldObj, x, y, z, experience);
                         }
 
                         partiallyMinedBlocks.remove(iterBlock);
