@@ -1,3 +1,6 @@
+0.1.2
+- register world-tick and player-login handlers on the FML event bus so block healing runs
+
 0.1.1
 - add an in-game configuration screen and identify this as the GTNH fork
 - add optional server regeneration and client crack-overlay debug logging to the FML log
