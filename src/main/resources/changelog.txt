@@ -1,3 +1,6 @@
+1.5.4-gtnh.4
+- preserve GTNH ore variant data for destroy particles after client block removal
+
 1.5.4-gtnh.3
 - render custom block particles before local block removal for GTNH ore variants
 
