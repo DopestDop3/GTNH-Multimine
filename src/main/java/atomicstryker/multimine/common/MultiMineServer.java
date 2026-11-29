@@ -344,7 +344,10 @@ public class MultiMineServer
             {
                 block = blockRegenQueue.poll();
 
-                block.setProgress(block.getProgress() - 0.1f);
+                float previousProgress = block.getProgress();
+                block.setProgress(previousProgress - 0.1f);
+                MultiMine.instance().debugPrint("Server regenerated block at [" + block.getPos().x + "|" + block.getPos().y + "|" + block.getPos().z
+                        + "] in dimension " + block.getDimension() + ": " + previousProgress + " -> " + block.getProgress());
                 block.setLastTimeMined(curTime);
                 if (block.getProgress() < 0f)
                 {
