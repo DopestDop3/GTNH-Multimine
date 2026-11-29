@@ -34,6 +34,7 @@ public class MultiMineClient
     private float lastBlockCompletion;
     private int lastCloudTickReading;
     private BlockPos curBlock;
+    private BlockPos lastPreRenderedGregTechOre;
 
     /**
      * Client instance of Multi Mine Mod. Keeps track of whether or not the
@@ -131,6 +132,21 @@ public class MultiMineClient
                 MultiMine.instance().debugPrint("Sent block progress packet to server: " + blockCompletion);
                 lastBlockCompletion = blockCompletion;
                 updateLocalPartialBlock(curBlock.x, curBlock.y, curBlock.z, blockCompletion);
+            }
+        }
+
+        if (blockCompletion < 1.0F)
+        {
+            lastPreRenderedGregTechOre = null;
+        }
+        else
+        {
+            Block targetBlock = thePlayer.worldObj.getBlock(x, y, z);
+            if (isGregTechOreBlock(targetBlock) && (lastPreRenderedGregTechOre == null || !lastPreRenderedGregTechOre.equals(pos)))
+            {
+                int targetDamage = targetBlock.getDamageValue(thePlayer.worldObj, x, y, z);
+                mc.effectRenderer.addBlockDestroyEffects(x, y, z, targetBlock, targetDamage);
+                lastPreRenderedGregTechOre = pos;
             }
         }
 
