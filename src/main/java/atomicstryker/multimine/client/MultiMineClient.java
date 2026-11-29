@@ -11,7 +11,6 @@ import cpw.mods.fml.client.FMLClientHandler;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.PositionedSoundRecord;
-import net.minecraft.client.particle.EntityDiggingFX;
 import net.minecraft.client.renderer.DestroyBlockProgress;
 import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.entity.player.EntityPlayer;
@@ -26,15 +25,12 @@ public class MultiMineClient
     private static Minecraft mc;
     private static EntityPlayer thePlayer;
     private final PartiallyMinedBlock[] partiallyMinedBlocksArray;
-    private final Block[] partiallyMinedBlockParticleBlocks;
-    private final int[] partiallyMinedBlockParticleDamage;
-    private final int[] partiallyMinedBlockParticleColors;
     private Map<Integer, DestroyBlockProgress> vanillaDestroyBlockProgressMap;
     private int arrayOverWriteIndex;
     private float lastBlockCompletion;
     private int lastCloudTickReading;
     private BlockPos curBlock;
-    private BlockPos lastPreRenderedGregTechOre;
+    private BlockPos lastResumedParticleBlock;
 
     /**
      * Client instance of Multi Mine Mod. Keeps track of whether or not the
@@ -48,9 +44,6 @@ public class MultiMineClient
         instance = this;
         mc = FMLClientHandler.instance().getClient();
         partiallyMinedBlocksArray = new PartiallyMinedBlock[30];
-        partiallyMinedBlockParticleBlocks = new Block[partiallyMinedBlocksArray.length];
-        partiallyMinedBlockParticleDamage = new int[partiallyMinedBlocksArray.length];
-        partiallyMinedBlockParticleColors = new int[partiallyMinedBlocksArray.length];
         arrayOverWriteIndex = 0;
         lastBlockCompletion = 0F;
         lastCloudTickReading = 0;
@@ -96,6 +89,12 @@ public class MultiMineClient
     {
         BlockPos pos = new BlockPos(x, y, z);
         thePlayer = FMLClientHandler.instance().getClient().thePlayer;
+        if ((curBlock != null && !curBlock.equals(pos)) || blockCompletion < lastBlockCompletion)
+        {
+            // A different target or a fresh mining attempt starts a new resume session.
+            lastResumedParticleBlock = null;
+        }
+
         boolean cachedProgressWasAhead = false;
         // see if we have multimine completion cached somewhere
         for (int i = 0; i < partiallyMinedBlocksArray.length; i++)
@@ -106,12 +105,15 @@ public class MultiMineClient
                 MultiMine.instance().debugPrint("found cached block at index " + i + ", cached: " + savedProgress + ", completion: " + blockCompletion);
                 if (savedProgress > blockCompletion)
                 {
-                    // The player has returned to a previously damaged block.
-                    // Keep this as the local target so server updates for this
-                    // block are not mistaken for another player's mining.
+                    // Resume the cached progress and show the block's normal destroy particles once.
                     curBlock = pos;
                     lastBlockCompletion = savedProgress;
                     cachedProgressWasAhead = true;
+                    if (lastResumedParticleBlock == null || !lastResumedParticleBlock.equals(pos))
+                    {
+                        renderBlockDigParticles(x, y, z);
+                        lastResumedParticleBlock = pos;
+                    }
                 }
                 break;
             }
@@ -132,21 +134,6 @@ public class MultiMineClient
                 MultiMine.instance().debugPrint("Sent block progress packet to server: " + blockCompletion);
                 lastBlockCompletion = blockCompletion;
                 updateLocalPartialBlock(curBlock.x, curBlock.y, curBlock.z, blockCompletion);
-            }
-        }
-
-        if (blockCompletion < 1.0F)
-        {
-            lastPreRenderedGregTechOre = null;
-        }
-        else
-        {
-            Block targetBlock = thePlayer.worldObj.getBlock(x, y, z);
-            if (isGregTechOreBlock(targetBlock) && (lastPreRenderedGregTechOre == null || !lastPreRenderedGregTechOre.equals(pos)))
-            {
-                int targetDamage = targetBlock.getDamageValue(thePlayer.worldObj, x, y, z);
-                mc.effectRenderer.addBlockDestroyEffects(x, y, z, targetBlock, targetDamage);
-                lastPreRenderedGregTechOre = pos;
             }
         }
 
@@ -223,11 +210,6 @@ public class MultiMineClient
             }
             else if (newBlock.equals(iterBlock))
             {
-                if (block != Blocks.air)
-                {
-                    cacheBlockParticleState(i, w, x, y, z, block);
-                }
-
                 boolean notClientsBlock = false;
                 // if other guy's progress advances, render digging
                 if (iterBlock.getProgress() < progress && (curBlock == null || !curBlock.equals(pos)))
@@ -252,7 +234,7 @@ public class MultiMineClient
                     {
                         // GTNH ore blocks resolve their custom particle texture from the current world state.
                         // Trigger the break effect before the local block removal clears that state.
-                        w.playAuxSFX(2001, x, y, z, Block.getIdFromBlock(block) + (meta << 12));
+                        block.addDestroyEffects(w, x, y, z, meta, mc.effectRenderer);
 
                         if (!notClientsBlock && block.removedByPlayer(w, player, x, y, z, true))
                         {
@@ -261,10 +243,6 @@ public class MultiMineClient
                         }
                         w.playSound(x+0.5D, y+0.5D, z+0.5D, block.stepSound.getBreakSound(), 
                                 (block.stepSound.getVolume() + 1.0F) / 2.0F, block.stepSound.getPitch() * 0.8F, false);
-                    }
-                    else if (isGregTechOreBlock(partiallyMinedBlockParticleBlocks[i]))
-                    {
-                        renderCachedGregTechOreDestroyParticles(w, x, y, z, i);
                     }
                     onBlockMineFinishedDamagePlayerItem(player, x, y, z);
 
@@ -289,88 +267,15 @@ public class MultiMineClient
         if (freeIndex != -1)
         {
             partiallyMinedBlocksArray[freeIndex] = newBlock;
-            clearBlockParticleState(freeIndex);
-            cacheBlockParticleState(freeIndex, w, x, y, z, block);
         }
         else
         {
-            clearBlockParticleState(arrayOverWriteIndex);
             partiallyMinedBlocksArray[arrayOverWriteIndex] = newBlock;
-            cacheBlockParticleState(arrayOverWriteIndex, w, x, y, z, block);
             arrayOverWriteIndex++;
             if (arrayOverWriteIndex == partiallyMinedBlocksArray.length)
             {
                 arrayOverWriteIndex = 0;
             }
-        }
-    }
-
-    private void cacheBlockParticleState(int index, World world, int x, int y, int z, Block block)
-    {
-        if (block == Blocks.air)
-        {
-            return;
-        }
-
-        partiallyMinedBlockParticleBlocks[index] = block;
-        partiallyMinedBlockParticleDamage[index] = block.getDamageValue(world, x, y, z);
-        partiallyMinedBlockParticleColors[index] = block.colorMultiplier(world, x, y, z);
-    }
-
-    private void clearBlockParticleState(int index)
-    {
-        partiallyMinedBlockParticleBlocks[index] = null;
-        partiallyMinedBlockParticleDamage[index] = 0;
-        partiallyMinedBlockParticleColors[index] = 0;
-    }
-
-    private boolean isGregTechOreBlock(Block block)
-    {
-        if (block == null || block == Blocks.air)
-        {
-            return false;
-        }
-
-        Object registryName = Block.blockRegistry.getNameForObject(block);
-        return registryName != null && registryName.toString().startsWith("gregtech:gt.blockores");
-    }
-
-    private void renderCachedGregTechOreDestroyParticles(World world, int x, int y, int z, int index)
-    {
-        Block block = partiallyMinedBlockParticleBlocks[index];
-        if (block == null)
-        {
-            return;
-        }
-
-        int damage = partiallyMinedBlockParticleDamage[index];
-        int color = partiallyMinedBlockParticleColors[index];
-        for (int iX = 0; iX < 4; ++iX)
-        {
-            for (int iY = 0; iY < 4; ++iY)
-            {
-                for (int iZ = 0; iZ < 4; ++iZ)
-                {
-                    double particleX = x + (iX + 0.5D) / 4.0D;
-                    double particleY = y + (iY + 0.5D) / 4.0D;
-                    double particleZ = z + (iZ + 0.5D) / 4.0D;
-                    EntityDiggingFX particle = new CachedColorDiggingFX(world, particleX, particleY, particleZ, particleX - x - 0.5D,
-                            particleY - y - 0.5D, particleZ - z - 0.5D, block, damage, color);
-                    mc.effectRenderer.addEffect(particle);
-                }
-            }
-        }
-    }
-
-    private static class CachedColorDiggingFX extends EntityDiggingFX
-    {
-        private CachedColorDiggingFX(World world, double x, double y, double z, double motionX, double motionY, double motionZ, Block block, int damage,
-                int color)
-        {
-            super(world, x, y, z, motionX, motionY, motionZ, block, damage);
-            particleRed = ((color >> 16) & 255) / 255.0F;
-            particleGreen = ((color >> 8) & 255) / 255.0F;
-            particleBlue = (color & 255) / 255.0F;
         }
     }
 
@@ -418,7 +323,6 @@ public class MultiMineClient
             if (partiallyMinedBlocksArray[i] != null && partiallyMinedBlocksArray[i].getPos().equals(p))
             {
                 partiallyMinedBlocksArray[i] = null;
-                clearBlockParticleState(i);
                 vanillaDestroyBlockProgressMap.remove(i);
                 break;
             }
