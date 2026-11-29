@@ -410,11 +410,7 @@ public class MultiMineServer
         @Override
         public int compare(PartiallyMinedBlock b1, PartiallyMinedBlock b2)
         {
-            if (b1.getLastTimeMined() < b2.getLastTimeMined())
-            {
-                return -1;
-            }
-            return 1;
+            return Long.compare(b1.getLastTimeMined(), b2.getLastTimeMined());
         }
     }
 }
