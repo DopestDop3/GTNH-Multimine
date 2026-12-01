@@ -32,7 +32,7 @@ The generated mod JAR should appear in build/libs/.
 
 - Lightly tested with vanilla Minecraft 1.7.10 + Forge.
 - Actively used in GTNH single-player.
-- Multiplayer and dedicated-server testing is limited.
+- Multiplayer and dedicated-server NOT TESTED!
 
 ## Reporting issues
 
